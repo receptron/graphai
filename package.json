@@ -36,9 +36,5 @@
   "license": "MIT",
   "dependencies": {
     "yaml": "^2.9.1"
-  },
-  "resolutions": {
-    "minimatch": ">=9.0.7",
-    "flatted": ">=3.4.3"
   }
 }
