@@ -168,7 +168,7 @@ export const anthropicAgent: AgentFunction<AnthropicParams, AnthropicResult, Ant
 
   const anthropic = new Anthropic({ apiKey, dangerouslyAllowBrowser: !!forWeb });
   const chatParams = {
-    model: model || "claude-sonnet-4-5",
+    model: model || "claude-sonnet-4-6",
     messages: convOpenAIToolsToAnthropicToolMessage(messagesCopy.filter((m) => (m.role as any) !== "system")),
     tools: anthropic_tools,
     tool_choice,
