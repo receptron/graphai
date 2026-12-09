@@ -36,5 +36,9 @@
   "license": "MIT",
   "dependencies": {
     "yaml": "^2.9.1"
+  },
+  "resolutions": {
+    "tar": "^8.0.2",
+    "minimatch": "^11.0.12"
   }
 }
