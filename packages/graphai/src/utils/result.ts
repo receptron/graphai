@@ -23,9 +23,10 @@ const replaceTemplatePlaceholders = (input: string, templateMatch: string[], nod
     }, {});
   return Array.from(templateMatch.keys()).reduce((tmp, key) => {
     if (templateMatch[key].startsWith(":")) {
-      return tmp.replaceAll("${" + templateMatch[key] + "}", (godResults as any)[key]);
+      // A function replacer keeps "$$", "$&", "$'" in the substituted value literal.
+      return tmp.replaceAll("${" + templateMatch[key] + "}", () => String((godResults as any)[key]));
     }
-    return tmp.replaceAll("${" + templateMatch[key] + "}", (utilsFuncResult as any)[templateMatch[key]]);
+    return tmp.replaceAll("${" + templateMatch[key] + "}", () => String((utilsFuncResult as any)[templateMatch[key]]));
   }, input);
 };
 
