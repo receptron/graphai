@@ -14,6 +14,7 @@ import {
 import type { GraphAIText, GraphAITool, GraphAIToolCalls, GraphAIMessage, GraphAIMessages } from "@graphai/agent_utils";
 
 import { type Response, anthoropicTool2OpenAITool, convOpenAIToolsToAnthropicToolMessage } from "./utils";
+import { samplingParams } from "./sampling_params";
 
 type AnthropicInputs = {
   verbose?: boolean;
@@ -173,7 +174,7 @@ export const anthropicAgent: AgentFunction<AnthropicParams, AnthropicResult, Ant
     tools: anthropic_tools,
     tool_choice,
     system: systemPrompt || messageSystemPrompt,
-    temperature: temperature ?? 0.7,
+    ...samplingParams(temperature),
     max_tokens: max_tokens ?? 8192,
   };
 
