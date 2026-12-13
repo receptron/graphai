@@ -22,11 +22,15 @@ const replaceTemplatePlaceholders = (input: string, templateMatch: string[], nod
       return tmp;
     }, {});
   return Array.from(templateMatch.keys()).reduce((tmp, key) => {
-    if (templateMatch[key].startsWith(":")) {
-      // A function replacer keeps "$$", "$&", "$'" in the substituted value literal.
-      return tmp.replaceAll("${" + templateMatch[key] + "}", () => String((godResults as any)[key]));
+    const placeholder = "${" + templateMatch[key] + "}";
+    if (!tmp.includes(placeholder)) {
+      // already replaced for an earlier occurrence of the same placeholder
+      return tmp;
     }
-    return tmp.replaceAll("${" + templateMatch[key] + "}", () => String((utilsFuncResult as any)[templateMatch[key]]));
+    // Convert once per placeholder, so a repeated placeholder gets one consistent value.
+    const replacement = String(templateMatch[key].startsWith(":") ? (godResults as any)[key] : (utilsFuncResult as any)[templateMatch[key]]);
+    // A function replacer keeps "$$", "$&", "$'" and "$`" in the substituted value literal.
+    return tmp.replaceAll(placeholder, () => replacement);
   }, input);
 };
 

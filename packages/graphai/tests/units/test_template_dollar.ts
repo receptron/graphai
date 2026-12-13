@@ -30,3 +30,28 @@ test("template keeps $$ in a substituted value literal", async () => {
 test("template keeps $& and $' in a substituted value literal", async () => {
   assert.strictEqual(await run("a$&b$'c", "[${:message}]"), "[a$&b$'c]");
 });
+
+test("template keeps $` in a substituted value literal", async () => {
+  assert.strictEqual(await run("a$`b", "[${:message}]"), "[a$`b]");
+});
+
+test("template converts an object value once for a repeated placeholder", async () => {
+  let calls = 0;
+  const graph = new GraphAI(
+    {
+      version: graphDataLatestVersion,
+      nodes: {
+        message: { value: { toString: () => String(++calls) } },
+        echo: {
+          agent: (object: { text: string }) => object.text,
+          inputs: { text: "${:message}|${:message}" },
+          isResult: true,
+        },
+      },
+    },
+    {},
+  );
+  const result = await graph.run();
+  assert.strictEqual(result.echo, "1|1");
+  assert.strictEqual(calls, 1);
+});
