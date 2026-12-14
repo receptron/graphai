@@ -7,31 +7,17 @@ import { getDataFromSource } from "./data_source";
 import { utilsFunctions } from "./prop_function";
 
 const replaceTemplatePlaceholders = (input: string, templateMatch: string[], nodes: GraphNodes, propFunctions: PropFunction[], isSelfNode: boolean) => {
+  const keys = [...new Set(templateMatch)];
   // GOD format ${:node.prop1.prop2}
-  const godResults = resultsOfInner(
-    templateMatch.filter((text) => text.startsWith(":")),
-    nodes,
-    propFunctions,
-    isSelfNode,
-  );
+  const godKeys = keys.filter((text) => text.startsWith(":"));
+  const godResults = resultsOfInner(godKeys, nodes, propFunctions, isSelfNode) as ResultData[];
+  // Convert once per placeholder, so a repeated placeholder gets one consistent value.
+  const resolved = new Map<string, string>(godKeys.map((key, index) => [key, String(godResults[index])]));
   // utilsFunctions ${@now}
-  const utilsFuncResult = templateMatch
-    .filter((text) => text.startsWith("@"))
-    .reduce((tmp: Record<string, string | number>, key: string) => {
-      tmp[key] = utilsFunctions(key, nodes);
-      return tmp;
-    }, {});
-  return Array.from(templateMatch.keys()).reduce((tmp, key) => {
-    const placeholder = "${" + templateMatch[key] + "}";
-    if (!tmp.includes(placeholder)) {
-      // already replaced for an earlier occurrence of the same placeholder
-      return tmp;
-    }
-    // Convert once per placeholder, so a repeated placeholder gets one consistent value.
-    const replacement = String(templateMatch[key].startsWith(":") ? (godResults as any)[key] : (utilsFuncResult as any)[templateMatch[key]]);
-    // A function replacer keeps "$$", "$&", "$'" and "$`" in the substituted value literal.
-    return tmp.replaceAll(placeholder, () => replacement);
-  }, input);
+  keys.filter((text) => text.startsWith("@")).forEach((key) => resolved.set(key, String(utilsFunctions(key, nodes))));
+  // One pass over the original template: substituted values are never re-scanned, and a function
+  // replacer keeps "$$", "$&", "$'" and "$`" in them literal.
+  return input.replace(/\${([:@][^}]+)}/g, (__match, key: string) => resolved.get(key) as string);
 };
 
 const resultsOfInner = (input: any, nodes: GraphNodes, propFunctions: PropFunction[], isSelfNode: boolean = false): ResultData => {
