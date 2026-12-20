@@ -150,40 +150,61 @@ export const openAIFetchAgent: AgentFunction<OpenAIParams, Record<string, any> |
   }
 
   const decoder = new TextDecoder("utf-8");
-  let done = false;
-  const buffer = [];
+  const buffer: string[] = [];
   let text_buffer = "";
-  while (!done) {
-    const { done: readDone, value } = await reader.read();
-    if (readDone) {
-      done = readDone;
-      reader.releaseLock();
-    } else {
-      const text = decoder.decode(value, { stream: true });
-      text_buffer = text + text_buffer;
-      const lines = text_buffer.split(/\n+/);
-      const next_buff = [];
+
+  // One SSE line. Returns false once the [DONE] sentinel is seen.
+  const handleLine = (rawLine: string) => {
+    const line = rawLine.trim();
+    if (!line.startsWith("data:")) {
+      // blank separators and ": ping" comments
+      return true;
+    }
+    const json_text = line.replace(/^data:\s*/, "");
+    if (json_text === "[DONE]") {
+      return false;
+    }
+    let data;
+    try {
+      data = JSON.parse(json_text);
+    } catch (__error) {
+      // non-JSON keep-alive payloads carry no tokens
+      return true;
+    }
+    // Providers report mid-stream failures as an "error" payload inside a 200 response
+    if (data?.error) {
+      throw new Error(`OPENAI API Error: ${data.error.message ?? JSON.stringify(data.error)}`);
+    }
+    // choices is empty for prompt-filter and usage-only chunks
+    const token = data?.choices?.[0]?.delta?.content;
+    if (token) {
+      buffer.push(token);
+      if (filterParams && filterParams.streamTokenCallback) {
+        filterParams.streamTokenCallback(token);
+      }
+    }
+    return true;
+  };
+
+  let finished = false;
+  try {
+    while (!finished) {
+      const { done, value } = await reader.read();
+      text_buffer += decoder.decode(value, { stream: !done });
+      // an event can be split across reads: keep the unterminated tail for the next read
+      const lines = text_buffer.split("\n");
+      text_buffer = done ? "" : (lines.pop() ?? "");
       for (const line of lines) {
-        try {
-          const json_text = line.replace(/^data:\s*/, "");
-          if (json_text === "[DONE]") {
-            break;
-          } else if (json_text) {
-            const data = JSON.parse(json_text);
-            const token = data.choices[0].delta.content;
-            if (token) {
-              buffer.push(token);
-              if (filterParams && filterParams.streamTokenCallback && token) {
-                filterParams.streamTokenCallback(token);
-              }
-            }
-          }
-        } catch (__error) {
-          next_buff.push(line);
+        if (!handleLine(line)) {
+          finished = true;
+          break;
         }
       }
-      text_buffer = next_buff.join("\n");
+      finished = finished || done;
     }
+  } finally {
+    // also frees the connection when [DONE] or an error payload ends the loop early
+    await reader.cancel().catch(() => undefined);
   }
   return convertOpenAIChatCompletion(
     {
