@@ -42,7 +42,7 @@
     "@receptron/test_utils": "^2.0.3",
     "dotenv": "^18.0.10",
     "graphai": "^2.0.14",
-    "yargs": "^18.2.0"
+    "yargs": "^18.2.1"
   },
   "types": "./lib/graphai_cli.d.ts",
   "directories": {
