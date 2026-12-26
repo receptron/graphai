@@ -395,6 +395,28 @@ test("TaskManager onComplete dispatches as many newly-eligible tasks as the glob
   assert.deepStrictEqual(executed, ["o1", "v1", "free1", "free2", "free3"]);
 });
 
+test("TaskManager reset drops outstanding nesting slots and restores the configured global limit", () => {
+  const tm = new TaskManager({ global: 1, labels: { openai: 1 } });
+  tm.prepareForNesting("openai", "parent");
+  tm.prepareForNesting();
+  assert.equal(tm.getStatus().concurrency, 3);
+  tm.reset();
+  assert.equal(tm.getStatus().concurrency, 1);
+
+  const { executed, callback } = collectExecutionOrder();
+  tm.addTask(makeNode("first"), "g1", callback);
+  tm.addTask(makeNode("second"), "g1", callback);
+  assert.deepStrictEqual(executed, ["first"]);
+});
+
+test("TaskManager does not fall below its numeric limit when a nesting slot was cleared by reset", () => {
+  const tm = new TaskManager(2);
+  tm.prepareForNesting();
+  tm.reset();
+  tm.restoreAfterNesting();
+  assert.equal(tm.getStatus().concurrency, 2);
+});
+
 test("TaskManager reset clears per-label running state", () => {
   const tm = new TaskManager({ global: 10, labels: { openai: 1 } });
   const { callback } = collectExecutionOrder();
