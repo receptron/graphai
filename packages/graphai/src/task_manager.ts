@@ -44,6 +44,7 @@ const normalizeConcurrencyConfig = (config: number | ConcurrencyConfig): { globa
 // NOTE: A TaskManager instance will be shared between parent graph and its children
 // when nested agents are involved.
 export class TaskManager {
+  private readonly originalConcurrency: number;
   private concurrency: number;
   private labelLimits: Map<string, number>;
   private runningByLabel: Map<string, number> = new Map();
@@ -57,6 +58,7 @@ export class TaskManager {
 
   constructor(config: number | ConcurrencyConfig) {
     const normalized = normalizeConcurrencyConfig(config);
+    this.originalConcurrency = normalized.global;
     this.concurrency = normalized.global;
     this.labelLimits = normalized.labels;
   }
@@ -193,7 +195,8 @@ export class TaskManager {
   }
 
   public restoreAfterNesting(label?: string, parentGraphId?: string) {
-    this.concurrency--;
+    // A reset may already have released this nesting slot.
+    this.concurrency = Math.max(this.originalConcurrency, this.concurrency - 1);
     if (label !== undefined && parentGraphId !== undefined) {
       const perParent = this.nestingBypassByLabel.get(label);
       if (perParent) {
@@ -227,5 +230,6 @@ export class TaskManager {
     this.runningNodes.clear();
     this.runningByLabel.clear();
     this.nestingBypassByLabel.clear();
+    this.concurrency = this.originalConcurrency;
   }
 }
