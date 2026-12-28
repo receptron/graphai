@@ -7,6 +7,7 @@ exports.anthropicAgent = exports.system_with_response_format = void 0;
 const sdk_1 = __importDefault(require("@anthropic-ai/sdk"));
 const llm_utils_1 = require("@graphai/llm_utils");
 const utils_1 = require("./utils");
+const sampling_params_1 = require("./sampling_params");
 const convToolCall = (tool_call) => {
     const { id, name, input } = tool_call;
     return { id, name, arguments: input };
@@ -76,10 +77,14 @@ const system_with_response_format = (system, response_format) => {
 };
 exports.system_with_response_format = system_with_response_format;
 const anthropicAgent = async ({ params, namedInputs, filterParams, config, }) => {
-    const { verbose, system, temperature, tools, tool_choice, max_tokens, prompt, messages, response_format } = { ...params, ...namedInputs };
-    const { apiKey, stream, dataStream, forWeb, model } = {
-        ...params,
+    const { verbose, system, temperature, tools, tool_choice, max_tokens, prompt, messages, response_format, model } = {
         ...(config || {}),
+        ...params,
+        ...namedInputs,
+    };
+    const { apiKey, stream, dataStream, forWeb } = {
+        ...(config || {}),
+        ...params,
     };
     const llmMetaData = (0, llm_utils_1.initLLMMetaData)();
     const userPrompt = (0, llm_utils_1.getMergeValue)(namedInputs, params, "mergeablePrompts", prompt);
@@ -108,12 +113,12 @@ const anthropicAgent = async ({ params, namedInputs, filterParams, config, }) =>
         : undefined;
     const anthropic = new sdk_1.default({ apiKey, dangerouslyAllowBrowser: !!forWeb });
     const chatParams = {
-        model: model || "claude-sonnet-4-5",
+        model: model || "claude-sonnet-4-6",
         messages: (0, utils_1.convOpenAIToolsToAnthropicToolMessage)(messagesCopy.filter((m) => m.role !== "system")),
         tools: anthropic_tools,
         tool_choice,
         system: systemPrompt || messageSystemPrompt,
-        temperature: temperature ?? 0.7,
+        ...(0, sampling_params_1.samplingParams)(temperature),
         max_tokens: max_tokens ?? 8192,
     };
     if (!stream && !dataStream) {

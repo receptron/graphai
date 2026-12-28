@@ -20,6 +20,7 @@ type GeminiInputs = {
 } & GraphAILLMInputBase;
 type GeminiConfig = {
     apiKey?: string;
+    model?: string;
     stream?: boolean;
     dataStream?: boolean;
 };

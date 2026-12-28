@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.stringEmbeddingsAgent = void 0;
+const embedding_response_1 = require("./embedding_response");
 const defaultEmbeddingModel = "text-embedding-3-small";
 const OpenAI_embedding_API = "https://api.openai.com/v1/embeddings";
 // This agent retrieves embedding vectors for an array of strings using OpenAI's API
@@ -35,20 +36,10 @@ const stringEmbeddingsAgent = async ({ params, namedInputs, config, }) => {
             model: theModel,
         }),
     });
-    const jsonResponse = await response.json();
     if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
     }
-    if ("data" in jsonResponse) {
-        // maybe openAI
-        return jsonResponse.data.map((object) => {
-            return object.embedding;
-        });
-    }
-    if ("embeddings" in jsonResponse) {
-        // ollama
-        return jsonResponse.embeddings;
-    }
+    return (0, embedding_response_1.embeddingsOf)(await response.json());
 };
 exports.stringEmbeddingsAgent = stringEmbeddingsAgent;
 const stringEmbeddingsAgentInfo = {

@@ -17,6 +17,7 @@ type OpenAIConfig = {
     baseURL?: string;
     apiKey?: string;
     stream?: boolean;
+    model?: string;
 };
 type OpenAIParams = OpenAIInputs & OpenAIConfig;
 export declare const openAIFetchAgent: AgentFunction<OpenAIParams, Record<string, any> | string, OpenAIInputs, OpenAIConfig>;

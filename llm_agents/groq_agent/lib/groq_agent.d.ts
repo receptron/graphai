@@ -4,6 +4,7 @@ import { GraphAILLMInputBase } from "@graphai/llm_utils";
 import type { GraphAIText, GraphAITool, GraphAIToolCalls, GraphAIMessage, GraphAIMessages } from "@graphai/agent_utils";
 type GroqInputs = {
     verbose?: boolean;
+    model?: string;
     tools?: ChatCompletionTool[];
     temperature?: number;
     max_tokens?: number;
@@ -12,13 +13,12 @@ type GroqInputs = {
 } & GraphAILLMInputBase;
 type GroqConfig = {
     apiKey?: string;
+    model?: string;
     stream?: boolean;
     dataStream?: boolean;
     forWeb?: boolean;
 };
-type GroqParams = GroqInputs & GroqConfig & {
-    model: string;
-};
+type GroqParams = GroqInputs & GroqConfig;
 type GroqResult = Partial<GraphAIText & GraphAITool & GraphAIToolCalls & GraphAIMessage & GraphAIMessages>;
 export declare const groqAgent: AgentFunction<GroqParams, GroqResult, GroqInputs, GroqConfig>;
 declare const groqAgentInfo: AgentFunctionInfo;
