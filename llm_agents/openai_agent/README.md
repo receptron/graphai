@@ -33,8 +33,6 @@ const result = await graph.run();
 ### Input/Params example
  - openAIAgent
    - inputs
-     - apiVersion(string)
-       - Azure API version
      - prompt(string)
        - query string
      - messages(undefined)

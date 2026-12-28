@@ -7,6 +7,7 @@ type OpenAIConfig = {
     baseURL?: string;
     apiKey?: string;
     forWeb?: boolean;
+    model?: string;
 };
 type OpenAIParams = OpenAIInputs & OpenAIConfig;
 export declare const openAIImageAgent: AgentFunction<OpenAIParams, Record<string, any> | string, OpenAIInputs, OpenAIConfig>;

@@ -9,10 +9,30 @@ const sleep = async (milliseconds) => {
     return await new Promise((resolve) => setTimeout(resolve, milliseconds));
 };
 exports.sleep = sleep;
+const splitNodePath = (path) => {
+    const parts = [];
+    let depth = 0;
+    let start = 0;
+    for (let index = 0; index < path.length; index++) {
+        const char = path[index];
+        if (char === "(") {
+            depth++;
+        }
+        else if (char === ")" && depth > 0) {
+            depth--;
+        }
+        else if (char === "." && depth === 0) {
+            parts.push(path.slice(start, index));
+            start = index + 1;
+        }
+    }
+    parts.push(path.slice(start));
+    return parts;
+};
 const parseNodeName = (inputNodeId, isSelfNode = false, nodes) => {
     if (isSelfNode) {
         if (typeof inputNodeId === "string" && inputNodeId[0] === ".") {
-            const parts = inputNodeId.split(".");
+            const parts = splitNodePath(inputNodeId);
             return { nodeId: "self", propIds: parts.slice(1) };
         }
         return { value: inputNodeId };
@@ -21,7 +41,7 @@ const parseNodeName = (inputNodeId, isSelfNode = false, nodes) => {
         const regex = /^:(.*)$/;
         const match = inputNodeId.match(regex);
         if (match) {
-            const parts = match[1].split(/(?<!\()\.(?!\))/);
+            const parts = splitNodePath(match[1]);
             if (parts.length == 1) {
                 return { nodeId: parts[0] };
             }
@@ -114,6 +134,11 @@ const debugResultKeyInner = (result) => {
         return {};
     }
     if (typeof result === "string") {
+        return {};
+    }
+    // Binary data (Buffer, TypedArray, ArrayBuffer) has no meaningful sub-keys,
+    // and Object.keys() would return one key per byte.
+    if (ArrayBuffer.isView(result) || result instanceof ArrayBuffer) {
         return {};
     }
     if (Array.isArray(result)) {

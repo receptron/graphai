@@ -34,13 +34,14 @@ const convertOpenAIChatCompletion = (response, messages) => {
     };
 };
 const openAIFetchAgent = async ({ filterParams, params, namedInputs, config, }) => {
-    const { verbose, system, images, temperature, tools, tool_choice, max_tokens, max_completion_tokens, prompt, messages, response_format } = {
+    const { verbose, system, images, temperature, tools, tool_choice, max_tokens, max_completion_tokens, prompt, messages, response_format, model } = {
+        ...(config || {}),
         ...params,
         ...namedInputs,
     };
     const { apiKey, stream, baseURL } = {
-        ...params,
         ...(config || {}),
+        ...params,
     };
     const userPrompt = (0, llm_utils_1.getMergeValue)(namedInputs, params, "mergeablePrompts", prompt);
     const systemPrompt = (0, llm_utils_1.getMergeValue)(namedInputs, params, "mergeableSystem", system);
@@ -55,7 +56,7 @@ const openAIFetchAgent = async ({ filterParams, params, namedInputs, config, }) 
         });
     }
     if (images) {
-        const image_url = params.model === "gpt-4-vision-preview"
+        const image_url = model === "gpt-4-vision-preview"
             ? images[0]
             : {
                 url: images[0],
@@ -75,7 +76,7 @@ const openAIFetchAgent = async ({ filterParams, params, namedInputs, config, }) 
         console.log(messagesCopy);
     }
     const chatParams = {
-        model: params.model || "gpt-4o",
+        model: model || "gpt-4o",
         messages: messagesCopy,
         tools,
         tool_choice,
@@ -201,11 +202,6 @@ const openAIFetchAgentInfo = {
             max_completion_tokens: { type: "number" },
             verbose: { type: "boolean" },
             temperature: { type: "number" },
-            baseURL: { type: "string" },
-            apiKey: {
-                anyOf: [{ type: "string" }, { type: "object" }],
-            },
-            stream: { type: "boolean" },
             prompt: {
                 type: "string",
                 description: "query string",
