@@ -59,6 +59,10 @@ const httpRequest = async (url: string, postData: AgentFunctionContext, userHead
     headers,
     body: JSON.stringify(postData),
   });
+  if (!response.ok) {
+    const errorBody = await response.text().catch(() => "");
+    throw new Error(`HTTP error! status: ${response.status}${errorBody ? `: ${errorBody}` : ""}`);
+  }
   return await response.json();
 };
 
