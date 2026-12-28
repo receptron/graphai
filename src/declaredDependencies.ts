@@ -8,9 +8,6 @@ export type Manifest = {
   peerDependencies?: Record<string, string>;
 };
 
-// Agents run inside an application that already has graphai, so the packages leave it to that application.
-const PROVIDED_BY_APPLICATION = ["graphai"];
-
 // UMD bundles name these in define([...]); they are not packages.
 const AMD_KEYWORDS = ["exports", "module", "require"];
 
@@ -23,11 +20,11 @@ const toPackageName = (specifier: string): string =>
 const isExternal = (specifier: string): boolean =>
   !specifier.startsWith(".") && !specifier.startsWith("node:") && !builtinModules.includes(specifier) && !AMD_KEYWORDS.includes(specifier);
 
-export const undeclaredImports = (source: string, manifest: Manifest): string[] => {
+export const undeclaredImports = (source: string, manifest: Manifest, providedByApplication: readonly string[] = []): string[] => {
   const declared = new Set([
     ...Object.keys(manifest.dependencies ?? {}),
     ...Object.keys(manifest.peerDependencies ?? {}),
-    ...PROVIDED_BY_APPLICATION,
+    ...providedByApplication,
     manifest.name ?? "",
   ]);
   const imported = ts
