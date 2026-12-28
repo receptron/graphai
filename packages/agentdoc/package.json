@@ -32,7 +32,9 @@
   "homepage": "https://github.com/receptron/graphai#readme",
   "devDependencies": {},
   "dependencies": {
-    "type-fest": "^5.10.0"
+    "graphai": "^2.0.14",
+    "type-fest": "^5.10.0",
+    "yaml": "^2.9.1"
   },
   "types": "./lib/index.d.ts",
   "directories": {

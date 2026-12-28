@@ -4,6 +4,7 @@
   "description": "Monorepo for the graphai ",
   "scripts": {
     "test": "yarn workspaces run test",
+    "test:dependencies": "node --import tsx --test test/test_declared_dependencies.ts",
     "build": "yarn workspaces run build",
     "eslint": "yarn workspaces run eslint",
     "format": "yarn workspaces run format",
@@ -23,6 +24,7 @@
     "prettier": "^3.10.3",
     "ts-node": "^10.9.2",
     "tslib": "^2.9.1",
+    "tsx": "^4.23.16",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.77.0"
   },
