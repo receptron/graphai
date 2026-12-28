@@ -122,7 +122,8 @@ const result = await graph.run();
 
 
 
-
+### Related Agent Packages
+ - [@graphai/vanilla](https://www.npmjs.com/package/@graphai/vanilla)
 
 
 

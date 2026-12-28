@@ -28,7 +28,9 @@
     "url": "https://github.com/receptron/graphai/issues"
   },
   "homepage": "https://github.com/receptron/graphai/blob/main/llm_agents/tools_agent/README.md",
-  "dependencies": {},
+  "dependencies": {
+    "@graphai/vanilla": "^2.0.12"
+  },
   "devDependencies": {},
   "types": "./lib/index.d.ts",
   "directories": {
