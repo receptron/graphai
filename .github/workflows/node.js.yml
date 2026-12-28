@@ -35,5 +35,6 @@ jobs:
     - run: cd packages/agent_filters/ && yarn run ts-node tests/express/server.ts &
     - run: cd packages/graphai/ && npx http-server tests/http-server/docs  &
     - run: yarn run test 
+    - run: yarn run test:dependencies
     - run: cd packages/agents/ && yarn http_test
     - run: yarn run eslint
