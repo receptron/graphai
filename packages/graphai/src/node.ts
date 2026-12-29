@@ -357,18 +357,13 @@ export class ComputedNode extends Node {
       const localLog: TransactionLog[] = [];
       const context = this.getContext(previousResults, localLog, agentId, config);
 
-      // The `nestingPrepared` flag tracks whether prepareForNesting has actually
-      // run. If anything throws between prepareForNesting and the agent call --
-      // e.g. resultOf() during forNestedGraph construction -- we still need to
-      // restore. Conversely, if prepareForNesting itself throws, we must NOT
-      // restore (no bump to undo).
-      let nestingPrepared = false;
+      // Restore only a successful reservation, even if building the nested context throws.
+      let nestingGeneration: number | undefined;
       try {
         // NOTE: We use the existence of graph object in the agent-specific params to determine
         // if this is a nested agent or not.
         if (hasNestedGraph) {
-          this.graph.taskManager.prepareForNesting(this.label, this.graphId);
-          nestingPrepared = true;
+          nestingGeneration = this.graph.taskManager.prepareForNesting(this.label, this.graphId);
           context.forNestedGraph = {
             graphData: this.nestedGraph
               ? "nodes" in this.nestedGraph
@@ -411,8 +406,8 @@ export class ComputedNode extends Node {
         // after process
         this.afterExecute(result, localLog);
       } finally {
-        if (nestingPrepared) {
-          this.graph.taskManager.restoreAfterNesting(this.label, this.graphId);
+        if (nestingGeneration !== undefined) {
+          this.graph.taskManager.restoreAfterNesting(this.label, this.graphId, nestingGeneration);
         }
       }
     } catch (error) {
