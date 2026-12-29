@@ -14,6 +14,7 @@ type AnthropicInputs = {
 } & GraphAILLMInputBase;
 type AnthropicConfig = {
     apiKey?: string;
+    model?: string;
     stream?: boolean;
     dataStream?: boolean;
     forWeb?: boolean;

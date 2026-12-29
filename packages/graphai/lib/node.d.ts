@@ -26,6 +26,7 @@ export declare class ComputedNode extends Node {
     private readonly agentId?;
     private agentFunction?;
     readonly timeout?: number;
+    private timeoutTimer?;
     readonly priority: number;
     readonly label?: string;
     error?: Error;

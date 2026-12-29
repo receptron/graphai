@@ -66,6 +66,7 @@ class ComputedNode extends Node {
     agentId;
     agentFunction;
     timeout; // msec
+    timeoutTimer;
     priority;
     label;
     error;
@@ -161,6 +162,10 @@ class ComputedNode extends Node {
         return source;
     }
     updateState(state) {
+        if (this.state === type_1.NodeState.Executing && state !== type_1.NodeState.Executing && this.timeoutTimer !== undefined) {
+            clearTimeout(this.timeoutTimer);
+            this.timeoutTimer = undefined;
+        }
         this.state = state;
         if (this.debugInfo) {
             this.debugInfo.state = state;
@@ -289,8 +294,12 @@ class ComputedNode extends Node {
         const config = this.getConfig(hasNestedGraph, agentId);
         const transactionId = Date.now();
         this.prepareExecute(transactionId, previousResults, agentId);
+        // An execution-log callback can synchronously abort the graph.
+        if (this.state !== type_1.NodeState.Executing) {
+            return;
+        }
         if (this.timeout && this.timeout > 0) {
-            setTimeout(() => {
+            this.timeoutTimer = setTimeout(() => {
                 this.executeTimeout(transactionId);
             }, this.timeout);
         }

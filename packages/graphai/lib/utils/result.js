@@ -55,7 +55,7 @@ const cleanResultInner = (results) => {
     if (Array.isArray(results)) {
         return results.map((result) => (0, exports.cleanResultInner)(result)).filter((result) => !(0, utils_1.isNull)(result));
     }
-    if ((0, utils_1.isObject)(results)) {
+    if ((0, utils_1.isPlainObject)(results)) {
         return Object.keys(results).reduce((tmp, key) => {
             const value = (0, exports.cleanResultInner)(results[key]);
             if (!(0, utils_1.isNull)(value)) {

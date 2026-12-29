@@ -46,10 +46,14 @@ const convertOpenAIChatCompletion = (response, concatenatedText, functionCalls, 
     };
 };
 const geminiAgent = async ({ params, namedInputs, config, filterParams }) => {
-    const { system, temperature, tools, max_tokens, prompt, messages, response_format, tool_choice } = { ...params, ...namedInputs };
-    const { apiKey, stream, dataStream, model } = {
-        ...params,
+    const { system, temperature, tools, max_tokens, prompt, messages, response_format, tool_choice, model } = {
         ...(config || {}),
+        ...params,
+        ...namedInputs,
+    };
+    const { apiKey, stream, dataStream } = {
+        ...(config || {}),
+        ...params,
     };
     const llmMetaData = (0, llm_utils_1.initLLMMetaData)();
     const userPrompt = (0, llm_utils_1.getMergeValue)(namedInputs, params, "mergeablePrompts", prompt);

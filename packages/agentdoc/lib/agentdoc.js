@@ -57,6 +57,7 @@ const getAgents = (agentKeys) => {
         }
         return agentKeys.join(", ");
     }
+    return "";
 };
 exports.getAgents = getAgents;
 const extractDescriptions = (schema) => {
@@ -187,6 +188,7 @@ const main = async (npmRootPath) => {
         if (key === "examples") {
             return getExamples(agentKeys, agents);
         }
+        return "";
     };
     const temp = readTemplate(packageJson.name === "@graphai/agents" ? "readme-agent.md" : "readme.md");
     const md = ["packageName", "description", "agents", "relatedAgents", "environmentVariables", "sample", "agentsDescription", "examples"].reduce((tmp, key) => {

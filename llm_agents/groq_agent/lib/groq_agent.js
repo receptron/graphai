@@ -57,13 +57,18 @@ const convertOpenAIChatCompletion = (response, messages, llmMetaData) => {
     };
 };
 const groqAgent = async ({ params, namedInputs, filterParams, config }) => {
-    const { verbose, system, tools, tool_choice, max_tokens, temperature, prompt, messages } = { ...params, ...namedInputs };
-    const { apiKey, stream, dataStream, forWeb, model } = {
-        ...params,
+    const { verbose, system, tools, tool_choice, max_tokens, temperature, prompt, messages, model } = {
         ...(config || {}),
+        ...params,
+        ...namedInputs,
+    };
+    const { apiKey, stream, dataStream, forWeb } = {
+        ...(config || {}),
+        ...params,
     };
     const key = apiKey ?? (process !== undefined ? process.env.GROQ_API_KEY : undefined);
     (0, graphai_1.assert)(key !== undefined, "The GROQ_API_KEY environment variable adn apiKey is missing.");
+    (0, graphai_1.assert)(model !== undefined, "The model is missing. Set it in config, params or inputs.");
     const groq = new groq_sdk_1.Groq({ apiKey, dangerouslyAllowBrowser: !!forWeb });
     const llmMetaData = (0, llm_utils_1.initLLMMetaData)();
     const userPrompt = (0, llm_utils_1.getMergeValue)(namedInputs, params, "mergeablePrompts", prompt);
@@ -178,7 +183,6 @@ const groqAgentInfo = {
             max_tokens: { type: "number" },
             verbose: { type: "boolean" },
             temperature: { type: "number" },
-            stream: { type: "boolean" },
             prompt: {
                 type: "string",
                 description: "query string",
