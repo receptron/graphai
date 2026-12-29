@@ -110,47 +110,52 @@ export const agentInfoWrapper = (agent: AgentFunction<any, any, any, any>): Agen
   };
 };
 
-const objectToKeyArray = (innerData: any) => {
-  const ret: string[][] = [];
-  Object.keys(innerData).forEach((key: string) => {
-    ret.push([key]);
-    if (Object.keys(innerData[key]).length > 0) {
-      objectToKeyArray(innerData[key]).forEach((tmp: string[]) => {
-        ret.push([key, ...tmp]);
-      });
+const MAX_DEBUG_RESULT_KEYS = 1000;
+
+const collectResultKeys = (value: unknown, path: string, keys: string[], ancestors: Set<object>): void => {
+  if (keys.length >= MAX_DEBUG_RESULT_KEYS) {
+    return;
+  }
+  keys.push(path);
+  if (keys.length >= MAX_DEBUG_RESULT_KEYS || value === null || typeof value !== "object" || ancestors.has(value)) {
+    return;
+  }
+  if (Array.isArray(value)) {
+    ancestors.add(value);
+    for (let index = 0; index < value.length && keys.length < MAX_DEBUG_RESULT_KEYS; index += 1) {
+      const childPath = `${path}.$${index}`;
+      const descriptor = Object.getOwnPropertyDescriptor(value, index);
+      if (descriptor && "value" in descriptor) {
+        collectResultKeys(descriptor.value, childPath, keys, ancestors);
+      } else {
+        keys.push(childPath);
+      }
     }
-  });
-  return ret;
+    ancestors.delete(value);
+    return;
+  }
+  if (isPlainObject(value)) {
+    ancestors.add(value);
+    for (const key of Object.keys(value)) {
+      if (keys.length >= MAX_DEBUG_RESULT_KEYS) {
+        break;
+      }
+      const childPath = `${path}.${key}`;
+      const descriptor = Object.getOwnPropertyDescriptor(value, key);
+      if (descriptor && "value" in descriptor) {
+        collectResultKeys(descriptor.value, childPath, keys, ancestors);
+      } else {
+        keys.push(childPath);
+      }
+    }
+    ancestors.delete(value);
+  }
 };
 
-export const debugResultKey = (agentId: string, result: any) => {
-  return objectToKeyArray({ [agentId]: debugResultKeyInner(result) }).map((objectKeys: string[]) => {
-    return ":" + objectKeys.join(".");
-  });
-};
-
-const debugResultKeyInner = (result: any) => {
-  if (result === null || result === undefined) {
-    return {};
-  }
-  if (typeof result === "string") {
-    return {};
-  }
-  // Binary data (Buffer, TypedArray, ArrayBuffer) has no meaningful sub-keys,
-  // and Object.keys() would return one key per byte.
-  if (ArrayBuffer.isView(result) || result instanceof ArrayBuffer) {
-    return {};
-  }
-  if (Array.isArray(result)) {
-    return Array.from(result.keys()).reduce((tmp: Record<string, any>, index: number) => {
-      tmp["$" + String(index)] = debugResultKeyInner(result[index]);
-      return tmp;
-    }, {});
-  }
-  return Object.keys(result).reduce((tmp: Record<string, any>, key: string) => {
-    tmp[key] = debugResultKeyInner(result[key]);
-    return tmp;
-  }, {});
+export const debugResultKey = (agentId: string, result: any): string[] => {
+  const keys: string[] = [];
+  collectResultKeys(result, ":" + agentId, keys, new Set<object>());
+  return keys;
 };
 
 export const isLogicallyTrue = (value: any) => {

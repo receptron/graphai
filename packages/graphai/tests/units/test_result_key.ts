@@ -1,5 +1,6 @@
 import { debugResultKey } from "../../src/utils/utils";
 
+import fs from "node:fs";
 import test from "node:test";
 import assert from "node:assert";
 
@@ -119,4 +120,86 @@ test("test binary data", async () => {
   const result = { buffer: Buffer.alloc(16), bytes: new Uint8Array(8), raw: new ArrayBuffer(8) };
   const res = debugResultKey(agentId, result);
   assert.deepStrictEqual(res, [":agentABC", ":agentABC.buffer", ":agentABC.bytes", ":agentABC.raw"]);
+});
+
+test("test self-reference", async () => {
+  const agentId = "agentABC";
+  const obj: Record<string, unknown> = {};
+  obj.self = obj;
+  assert.deepStrictEqual(debugResultKey(agentId, obj), [":agentABC", ":agentABC.self"]);
+
+  const arr: unknown[] = [];
+  arr.push(arr);
+  assert.deepStrictEqual(debugResultKey(agentId, arr), [":agentABC", ":agentABC.$0"]);
+});
+
+test("test shared references are bounded", async () => {
+  const agentId = "agentABC";
+  const shared = { x: 1 };
+  assert.deepStrictEqual(debugResultKey(agentId, { a: shared, b: shared }), [":agentABC", ":agentABC.a", ":agentABC.a.x", ":agentABC.b", ":agentABC.b.x"]);
+
+  let node: Record<string, unknown> = { leaf: 1 };
+  for (let i = 0; i < 16; i += 1) {
+    node = { a: node, b: node };
+  }
+  const res = debugResultKey(agentId, node);
+  assert.strictEqual(res[0], ":agentABC");
+  assert.ok(res.length <= 1000, `expected <= 1000 keys, got ${res.length}`);
+});
+
+test("test accessors are not invoked", async () => {
+  const agentId = "agentABC";
+  let called = 0;
+  const withGetter = {
+    get x() {
+      called += 1;
+      return { nested: true };
+    },
+  };
+  assert.deepStrictEqual(debugResultKey(agentId, withGetter), [":agentABC", ":agentABC.x"]);
+  assert.strictEqual(called, 0);
+
+  const throwingGetter = {
+    get x() {
+      throw new Error("side effect");
+    },
+  };
+  assert.deepStrictEqual(debugResultKey(agentId, throwingGetter), [":agentABC", ":agentABC.x"]);
+
+  let arrayCalled = 0;
+  const arrWithGetter: unknown[] = [];
+  Object.defineProperty(arrWithGetter, 0, {
+    enumerable: true,
+    get() {
+      arrayCalled += 1;
+      return { nested: true };
+    },
+  });
+  assert.deepStrictEqual(debugResultKey(agentId, arrWithGetter), [":agentABC", ":agentABC.$0"]);
+  assert.strictEqual(arrayCalled, 0);
+});
+
+test("test non-plain objects are treated as leaves", async () => {
+  const agentId = "agentABC";
+  const stream = fs.createReadStream(__filename);
+  try {
+    assert.deepStrictEqual(debugResultKey(agentId, stream), [":agentABC"]);
+  } finally {
+    stream.destroy();
+  }
+
+  class CustomResult {
+    public secret = "value";
+    get computed() {
+      throw new Error("should not run");
+    }
+  }
+  assert.deepStrictEqual(debugResultKey(agentId, new CustomResult()), [":agentABC"]);
+  assert.deepStrictEqual(debugResultKey(agentId, new Date()), [":agentABC"]);
+  assert.deepStrictEqual(debugResultKey(agentId, new Map([["a", 1]])), [":agentABC"]);
+  assert.deepStrictEqual(debugResultKey(agentId, new Set([1])), [":agentABC"]);
+
+  const nullProto = Object.create(null) as Record<string, unknown>;
+  nullProto.a = 1;
+  assert.deepStrictEqual(debugResultKey(agentId, nullProto), [":agentABC", ":agentABC.a"]);
 });
