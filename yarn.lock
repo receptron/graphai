@@ -2598,9 +2598,9 @@ tar-stream@^2.1.4:
     readable-stream "^3.1.1"
 
 tar@^7.5.10, tar@^7.5.4, tar@^8.0.2:
-  version "8.1.5"
-  resolved "https://registry.yarnpkg.com/tar/-/tar-8.1.5.tgz#3b5e67e1ba9648713ae391c03377936798958fee"
-  integrity sha512-59kJNNa8gqGzB/R+qFijxZx6HY0ItDoEutkEG9BY00b4vbJ9F3QdP4jLg9LkP6sG0fPSBL9wVSCrEhFRHEbjaA==
+  version "8.2.3"
+  resolved "https://registry.yarnpkg.com/tar/-/tar-8.2.3.tgz#54d6fde0312d65bab87a56acc68620af89559e4d"
+  integrity sha512-we+Kl9CewW7UKfWyucbG0RaTM19pAroyV7nb1+/nW39rv04rj3Re08IAdsSACxGDbQLWbwTDuToWT0nWVJHBeQ==
 
 tiktoken@^1.0.22:
   version "1.0.22"
