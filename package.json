@@ -41,6 +41,6 @@
   },
   "resolutions": {
     "tar": "^8.0.2",
-    "minimatch": "^11.0.12"
+    "minimatch": "^11.0.31"
   }
 }
