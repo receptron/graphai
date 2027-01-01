@@ -25,10 +25,20 @@ Options:
   -s, --sample   agent sample data                                      [string]
   -d, --detail   agent detail                                           [string]
   -v, --verbose  verbose log               [boolean] [required] [default: false]
+  -a, --all      output results for all nodes
+                                           [boolean] [required] [default: false]
   -m, --mermaid  mermaid                   [boolean] [required] [default: false]
       --yaml     dump yaml                 [boolean] [required] [default: false]
       --json     dump json                 [boolean] [required] [default: false]
       --log      output log                                             [string]
+  -i, --injectValue  set a value for a static node                       [array]
+```
+
+Use `-i` or `--injectValue` with `nodeId=value` to set a static node's value.
+Values are passed as strings. Specify the option multiple times to set multiple nodes.
+
+```sh
+graphai graph.yml -i name=Alice -i greeting=Hello
 ```
 
 ### Run GraphAI 🔥
