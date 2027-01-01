@@ -24,6 +24,8 @@ jobs:
     - uses: actions/checkout@v6
       with:
         fetch-depth: 0
+        # A re-run checks out its old commit by default, and its pull request would revert newer source.
+        ref: main
     - name: Use Node.js ${{ matrix.node-version }}
       uses: actions/setup-node@v6
       with:
@@ -47,20 +49,26 @@ jobs:
       run: |
         if git diff --quiet HEAD; then
           echo "No change in the generated files"
+          # Deleting the branch closes its pull request, which is out of date.
+          if git fetch origin "$UPDATE_BRANCH"; then
+            git push origin --delete "$UPDATE_BRANCH"
+          fi
           exit 0
         fi
+        source_sha=$(git rev-parse HEAD)
         git commit -a -m "$TITLE"
         # Keeps the push a fast-forward when an earlier run already pushed this branch.
         if git fetch origin "$UPDATE_BRANCH"; then
           git merge --strategy ours --no-edit FETCH_HEAD
         fi
         git push origin "HEAD:refs/heads/$UPDATE_BRANCH"
-        if [ -n "$(gh pr list --head "$UPDATE_BRANCH" --base main --state open --json number --jq '.[].number')" ]; then
+        open_pr=$(gh pr list --head "$UPDATE_BRANCH" --base main --state open --json number --jq '.[].number')
+        if [ -n "$open_pr" ]; then
           echo "The open pull request now has the new files"
           exit 0
         fi
-        if ! gh pr create --base main --head "$UPDATE_BRANCH" --title "$TITLE" --body "Output of the Update Build workflow for $GITHUB_SHA."; then
+        if ! gh pr create --base main --head "$UPDATE_BRANCH" --title "$TITLE" --body "Output of the Update Build workflow for $source_sha."; then
           link="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$UPDATE_BRANCH?expand=1"
-          echo "::warning::GitHub Actions may not create pull requests here. Open it from $link"
+          echo "::warning::Could not open the pull request. The log has the reason. Open it from $link"
           echo "[Open the pull request]($link)" >> "$GITHUB_STEP_SUMMARY"
         fi

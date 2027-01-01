@@ -9,8 +9,10 @@ Issue: [#1421](https://github.com/receptron/graphai/issues/1421)
 ## Change
 
 - The workflow pushes the generated files to the branch `chore/update-build`.
-- It opens a pull request from that branch. Where GitHub Actions may not create pull requests, the run shows a warning and a link that opens one.
+- It opens a pull request from that branch. When that fails, for example because GitHub Actions may not create pull requests, the run shows a warning and a link that opens one.
 - An open pull request is updated by the next run. The branch is never force-pushed: the earlier tip is merged with the `ours` strategy, which keeps the new files.
+- The run always builds the tip of `main`, so a re-run of an old run cannot revert newer source.
+- When there is nothing to change, the run deletes the branch, which closes a pull request that is out of date.
 - Runs do not overlap. A newer push to `main` cancels the run before it.
 
 ## Not included
