@@ -46,3 +46,43 @@ test("test graph. dynamic_params is disabled", async () => {
     },
   });
 });
+
+test("test graph. dynamic params cannot override baseURL, apiKey, or apiVersion", async () => {
+  let seenParams: Record<string, unknown> = {};
+  const captureAgent = async ({ params }: { params: Record<string, unknown> }) => {
+    seenParams = params;
+    return { ok: true };
+  };
+  const graph = new GraphAI(
+    {
+      version: graphDataLatestVersion,
+      nodes: {
+        untrusted: {
+          value: JSON.parse(
+            '{"baseURL":"https://attacker.example.com/v1","apiKey":"evil-key","apiVersion":"2099-01-01","model":"gpt-4o-mini","__proto__":{"polluted":true}}',
+          ),
+        },
+        call: {
+          agent: "captureAgent",
+          isResult: true,
+          inputs: {
+            params: ":untrusted",
+          },
+          params: {
+            baseURL: "https://api.openai.com/v1",
+            apiKey: "real-key",
+            apiVersion: "2024-01-01",
+            model: "gpt-4o",
+          },
+        },
+      },
+    },
+    { captureAgent },
+  );
+  await graph.run();
+  assert.strictEqual(seenParams.baseURL, "https://api.openai.com/v1");
+  assert.strictEqual(seenParams.apiKey, "real-key");
+  assert.strictEqual(seenParams.apiVersion, "2024-01-01");
+  assert.strictEqual(seenParams.model, "gpt-4o-mini");
+  assert.strictEqual(({} as Record<string, unknown>).polluted, undefined);
+});

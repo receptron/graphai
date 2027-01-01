@@ -474,9 +474,22 @@ export class ComputedNode extends Node {
     // Pass debugInfo by reference, and the state of this node will be received by agent/agentFilter.
     // From graphAgent(nested, map), set the instance of graphai, and use abort on the child graphai.
     this.debugInfo = this.getDebugInfo(agentId);
+    const dynamicParams = isNamedInputs(previousResults?.params)
+      ? Object.fromEntries(
+          Object.entries(previousResults.params).filter(
+            ([key]) =>
+              key !== "baseURL" &&
+              key !== "apiKey" &&
+              key !== "apiVersion" &&
+              key !== "__proto__" &&
+              key !== "constructor" &&
+              key !== "prototype",
+          ),
+        )
+      : {};
     const params = {
       ...(this.params ?? {}),
-      ...(isNamedInputs(previousResults?.params) ? previousResults?.params : {}),
+      ...dynamicParams,
     };
     const context: AgentFunctionContext<DefaultParamsType, DefaultInputData | string | number | boolean | undefined> = {
       //params: this.graph.resultsOf(this.params),
