@@ -65,3 +65,48 @@ test("nested mapAgent within mapAgent does not trip the concurrency guard", asyn
     [5, 6],
   ]);
 });
+
+for (const label of ["x", undefined]) {
+  test(`immediate restart keeps the nested child's ${label ? "label" : "global"} slot`, async () => {
+    const version = graphDataLatestVersion;
+    const concurrency = label ? { global: 1, labels: { x: 1 } } : 1;
+    const graph = new GraphAI(
+      {
+        version,
+        concurrency,
+        nodes: {
+          parent: {
+            agent: "nestedAgent",
+            label,
+            isResult: true,
+            graph: {
+              version,
+              nodes: {
+                first: {
+                  agent: async () => {
+                    await new Promise<void>((resolve) => setImmediate(resolve));
+                    return { text: "ok" };
+                  },
+                  label,
+                },
+                second: { agent: "copyAgent", label, inputs: { text: ":first.text" }, isResult: true },
+              },
+            },
+          },
+        },
+      },
+      agents,
+    );
+
+    const original = graph.run();
+    assert.equal(graph.taskManager.getStatus().running, 2);
+    graph.abort();
+    graph.initializeGraphAI();
+    const restarted = graph.run();
+    await original;
+    // Let both first children finish and the second child run before checking for a stall.
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    assert.deepStrictEqual(graph.taskManager.getStatus(), { concurrency: 1, running: 0, queue: 0 });
+    assert.deepStrictEqual(await restarted, { parent: { second: { text: "ok" } } });
+  });
+}

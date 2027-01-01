@@ -493,3 +493,24 @@ test("TaskManager prepareForNesting with unconfigured label only bumps global", 
 // TaskManager", so this is not exercised here. Tracking that case precisely
 // would require threading parent->child graphId binding through the GraphAI
 // constructor, which is out of scope for this PR.
+
+test("TaskManager reset drops outstanding nesting slots even if the parent never finishes", () => {
+  const tm = new TaskManager({ global: 2, labels: { x: 1 } });
+  tm.prepareForNesting("x", "parent");
+  tm.prepareForNesting();
+  tm.reset();
+  assert.equal(tm.getStatus().concurrency, 2);
+});
+
+test("TaskManager ignores stale restores across resets without losing the current reservation", () => {
+  const tm = new TaskManager(1);
+  const old = tm.prepareForNesting();
+  tm.reset();
+  tm.restoreAfterNesting();
+  assert.equal(tm.getStatus().concurrency, 1);
+  const current = tm.prepareForNesting();
+  tm.restoreAfterNesting(undefined, undefined, old);
+  assert.equal(tm.getStatus().concurrency, 2);
+  tm.restoreAfterNesting(undefined, undefined, current);
+  assert.equal(tm.getStatus().concurrency, 1);
+});
