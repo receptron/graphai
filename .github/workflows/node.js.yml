@@ -34,7 +34,8 @@ jobs:
         cache: 'npm'
     - run: yarn install
     - run: yarn run build
-    - run: cd packages/agent_filters/ && yarn run ts-node tests/express/server.ts &
+    - run: yarn run typecheck
+    - run: cd packages/agent_filters/ && yarn run tsx tests/express/server.ts &
     - run: cd packages/graphai/ && npx http-server tests/http-server/docs  &
     - run: yarn run test 
     - run: yarn run test:dependencies

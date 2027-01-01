@@ -11,7 +11,7 @@
     "eslint": "eslint",
     "format": "prettier --write '{src,tests}/**/*.ts'",
     "test": "echo nothing",
-    "test_run": "npx ts-node tests/run_step_runner.ts",
+    "test_run": "tsx tests/run_step_runner.ts",
     "doc": "echo nothing",
     "b": "yarn run format && yarn run eslint && yarn run build",
     "prepack": "yarn build"

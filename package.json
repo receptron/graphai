@@ -7,12 +7,13 @@
     "test:dependencies": "node --import tsx --test test/test_declared_dependencies.ts",
     "build": "yarn workspaces run build",
     "eslint": "yarn workspaces run eslint",
+    "typecheck": "tsc -p tsconfig.test.json",
     "format": "yarn workspaces run format",
     "format_top": "prettier --write src/*.ts",
     "doc": "yarn workspaces run doc",
     "monoRepoAgentDoc": "npx tsx src/monoRepoAgentDocs.ts",
     "markdown": "npx tsx src/markdown.ts",
-    "sample": "npx ts-node docs/async/sample1.ts"
+    "sample": "tsx docs/async/sample1.ts"
   },
   "private": true,
   "devDependencies": {
@@ -22,7 +23,6 @@
     "eslint-config-prettier": "^10.2.0",
     "globals": "^17.15.1",
     "prettier": "^3.10.3",
-    "ts-node": "^10.9.2",
     "tslib": "^2.9.1",
     "tsx": "^4.23.16",
     "typescript": "~6.0.3",

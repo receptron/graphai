@@ -7,7 +7,7 @@ import * as agents from "@graphai/agents";
   Tests with deep nesting graph. It works fine up to 400.
   If it is more than 500, a stack size error will occur.
   In that case, you can run it with options.
-  node --stack-size=10000 -r ts-node/register src/deep_nested.ts
+  node --stack-size=10000 --import tsx src/deep_nested.ts
 */
 const nestedDepth = 400;
 

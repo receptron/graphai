@@ -1,7 +1,7 @@
 // run server:
 //     yarn run http_server
 // run test:
-//     npx ts-node tests/express/run_client.ts
+//     npx tsx tests/express/run_client.ts
 //
 
 import { httpAgentFilter } from "../../src/index";

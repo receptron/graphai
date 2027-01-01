@@ -12,7 +12,7 @@
     "format": "prettier --write '{src,tests}/**/*.ts'",
     "test": "echo nothing",
     "doc": "echo nothing",
-    "http_server": "npx ts-node tests/express/server.ts",
+    "http_server": "tsx tests/express/server.ts",
     "b": "yarn run format && yarn run eslint && yarn run build",
     "prepack": "yarn build"
   },
