@@ -7,6 +7,11 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
+
+concurrency:
+  group: update-build
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -17,6 +22,8 @@ jobs:
         node-version: [22.x]
     steps:
     - uses: actions/checkout@v6
+      with:
+        fetch-depth: 0
     - name: Use Node.js ${{ matrix.node-version }}
       uses: actions/setup-node@v6
       with:
@@ -32,19 +39,28 @@ jobs:
         git config user.name "GitHub Actions Bot"
         git config user.email "<>"
         git add packages/*/lib/* agents/*/lib/* llm_agents/*/lib/* agent_filters/*/lib/* docs/agentDocs/* docs/apiDoc/* llm_agents/*/README.md agents/*/README.md packages/*/README.md
-    - name: Commit 
+    - name: Open a pull request with the generated files
+      env:
+        GH_TOKEN: ${{ github.token }}
+        UPDATE_BRANCH: chore/update-build
+        TITLE: "chore: update generated files"
       run: |
-        if [ $(git diff --name-only --cached | wc -l) != 0 ]; then
-          git commit -m "Update lib or docs" packages/*/lib/ agents/*/lib/ llm_agents/*/lib/ agent_filters/*/lib/ docs/agentDocs/* docs/apiDoc/* llm_agents/*/README.md agents/*/README.md packages/*/README.md
-          git push origin main
-        else
-          echo "No change on lib"
+        if git diff --quiet HEAD; then
+          echo "No change in the generated files"
+          exit 0
         fi
-    - name: Commit 
-      run: |
-        if [ $(git diff | wc -l) != 0 ]; then
-          git commit -m "format" .
-          git push origin main
-        else
-          echo "No change format"
+        git commit -a -m "$TITLE"
+        # Keeps the push a fast-forward when an earlier run already pushed this branch.
+        if git fetch origin "$UPDATE_BRANCH"; then
+          git merge --strategy ours --no-edit FETCH_HEAD
+        fi
+        git push origin "HEAD:refs/heads/$UPDATE_BRANCH"
+        if [ -n "$(gh pr list --head "$UPDATE_BRANCH" --base main --state open --json number --jq '.[].number')" ]; then
+          echo "The open pull request now has the new files"
+          exit 0
+        fi
+        if ! gh pr create --base main --head "$UPDATE_BRANCH" --title "$TITLE" --body "Output of the Update Build workflow for $GITHUB_SHA."; then
+          link="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$UPDATE_BRANCH?expand=1"
+          echo "::warning::GitHub Actions may not create pull requests here. Open it from $link"
+          echo "[Open the pull request]($link)" >> "$GITHUB_STEP_SUMMARY"
         fi
