@@ -13,7 +13,7 @@
     "doc": "npx agentdoc",
     "test": "echo nothing",
     "b": "yarn run format && yarn run eslint && yarn run build",
-    "sample": "npx ts-node",
+    "sample": "tsx",
     "prepack": "yarn build"
   },
   "repository": {

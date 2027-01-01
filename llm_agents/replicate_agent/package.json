@@ -11,9 +11,9 @@
     "eslint": "eslint",
     "format": "prettier --write '{src,tests}/**/*.ts'",
     "doc": "npm run examplesDoc && npx agentdoc",
-    "examplesDoc": "npx ts-node  tests/examples.ts",
+    "examplesDoc": "tsx tests/examples.ts",
     "test": "echo nothing",
-    "test_run": "node --test  --require ts-node/register ./tests/run_*.ts # just run locally",
+    "test_run": "tsx --test ./tests/run_*.ts # just run locally",
     "b": "yarn run format && yarn run eslint && yarn run build",
     "prepack": "yarn build"
   },

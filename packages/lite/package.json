@@ -9,7 +9,7 @@
   "scripts": {
     "build": "rm -r lib/* && tsc",
     "eslint": "eslint",
-    "test": "node --test --require ts-node/register ./tests/test_*.ts",
+    "test": "tsx --test ./tests/test_*.ts",
     "doc": "echo nothing",
     "format": "prettier --write '{src,tests,samples}/**/*.ts'",
     "prepack": "yarn build"

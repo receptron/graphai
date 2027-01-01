@@ -11,7 +11,7 @@
     "doc": "npx agentdoc",
     "eslint": "eslint",
     "format": "prettier --write '{src,tests}/**/*.ts'",
-    "test": "node --test --require ts-node/register ./tests/test_*.ts",
+    "test": "tsx --test ./tests/test_*.ts",
     "b": "yarn run format && yarn run eslint && yarn run build",
     "prepack": "yarn build"
   },

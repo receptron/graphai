@@ -1,4 +1,4 @@
-// npx ts-node samples/express.ts
+// npx tsx samples/express.ts
 // sample client: samples/curl.sh
 
 import { hello } from "./hello";

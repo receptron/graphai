@@ -12,7 +12,7 @@
     "format": "prettier --write '{src,tests}/**/*.ts'",
     "doc": "npx agentdoc",
     "test": "echo hello",
-    "test_run": "node --test  --require ts-node/register ./tests/run_*.ts # just run locally",
+    "test_run": "tsx --test ./tests/run_*.ts # just run locally",
     "b": "yarn run format && yarn run eslint && yarn run build",
     "prepack": "yarn build"
   },
