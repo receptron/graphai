@@ -55,6 +55,10 @@ const httpRequest = async (url, postData, userHeaders) => {
         headers,
         body: JSON.stringify(postData),
     });
+    if (!response.ok) {
+        const errorBody = await response.text().catch(() => "");
+        throw new Error(`HTTP error! status: ${response.status}${errorBody ? `: ${errorBody}` : ""}`);
+    }
     return await response.json();
 };
 const httpAgentFilter = async (context, next) => {

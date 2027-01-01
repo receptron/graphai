@@ -123,13 +123,7 @@ Read data from file system and returns data
 [
   ":agentId",
   ":agentId.array",
-  ":agentId.array.$0",
-  ":agentId.array.$0.0",
-  ":agentId.array.$0.1",
-  ":agentId.array.$0.2",
-  ":agentId.array.$0.3",
-  ":agentId.array.$0.4",
-  ":agentId.array.$0.5"
+  ":agentId.array.$0"
 ]
 
 ```
